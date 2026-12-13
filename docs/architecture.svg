@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="969.0" height="501.0" viewBox="0.0 0.0 969.0 501.0">
+<rect x="0.0" y="0.0" width="969.0" height="501.0" fill="white"/>
+<rect x="3.0" y="4.0" width="184.0" height="68.0" rx="31.28" fill="#FFFFFF" stroke="#202020" stroke-width="1.9"/>
+<text x="95.0" y="45.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">来源文件</text>
+<rect x="245.0" y="4.0" width="184.0" height="68.0" rx="0" fill="#F0F0F0" stroke="#202020" stroke-width="1.9"/>
+<text x="337.0" y="45.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">Wiki 图谱</text>
+<rect x="487.0" y="4.0" width="184.0" height="68.0" rx="0" fill="#F0F0F0" stroke="#202020" stroke-width="1.9"/>
+<text x="579.0" y="45.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">原段检索</text>
+<rect x="729.0" y="4.0" width="184.0" height="68.0" rx="0" fill="#FFFFFF" stroke="#202020" stroke-width="1.9"/>
+<text x="821.0" y="45.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">上下文包</text>
+<rect x="3.0" y="196.0" width="184.0" height="68.0" rx="31.28" fill="#FFFFFF" stroke="#202020" stroke-width="1.9"/>
+<text x="95.0" y="237.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">本地导出</text>
+<rect x="245.0" y="196.0" width="184.0" height="68.0" rx="0" fill="#202020" stroke="#202020" stroke-width="1.9"/>
+<text x="337.0" y="237.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#FFFFFF">人工复核</text>
+<rect x="487.0" y="196.0" width="184.0" height="68.0" rx="0" fill="#F0F0F0" stroke="#202020" stroke-width="1.9"/>
+<text x="579.0" y="237.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">引句核验</text>
+<rect x="729.0" y="196.0" width="184.0" height="68.0" rx="0" fill="#FFFFFF" stroke="#202020" stroke-width="1.9"/>
+<text x="821.0" y="237.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">本机服务</text>
+<rect x="729.0" y="388.0" width="184.0" height="68.0" rx="31.28" fill="#202020" stroke="#202020" stroke-width="1.9"/>
+<text x="821.0" y="429.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#FFFFFF">模型接口</text>
+<rect x="245.0" y="388.0" width="184.0" height="68.0" rx="31.28" fill="#FFFFFF" stroke="#202020" stroke-width="1.9"/>
+<text x="337.0" y="429.524" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-weight="400" font-size="22.0" fill="#202020">已核判断</text>
+<polyline points="187.0,38.0 239.0,38.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="245.0,38.0 236.0,34.0 236.0,42.0" fill="#272727"/>
+<polyline points="429.0,38.0 481.0,38.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="487.0,38.0 478.0,34.0 478.0,42.0" fill="#272727"/>
+<polyline points="671.0,38.0 723.0,38.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="729.0,38.0 720.0,34.0 720.0,42.0" fill="#272727"/>
+<polyline points="729.0,230.0 677.0,230.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="671.0,230.0 680.0,234.0 680.0,226.0" fill="#272727"/>
+<polyline points="487.0,230.0 435.0,230.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="429.0,230.0 438.0,234.0 438.0,226.0" fill="#272727"/>
+<polyline points="245.0,230.0 193.0,230.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="187.0,230.0 196.0,234.0 196.0,226.0" fill="#272727"/>
+<polyline points="821.0,72.0 821.0,190.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="821.0,196.0 825.0,187.0 817.0,187.0" fill="#272727"/>
+<polyline points="787.88,264.0 787.88,382.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="787.88,388.0 791.88,379.0 783.88,379.0" fill="#272727"/>
+<polyline points="854.12,388.0 854.12,270.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="854.12,264.0 850.12,273.0 858.12,273.0" fill="#272727"/>
+<polyline points="337.0,264.0 337.0,382.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="337.0,388.0 341.0,379.0 333.0,379.0" fill="#272727"/>
+<polyline points="429.0,422.0 580.0,422.0 580.0,492.0 959.0,492.0 959.0,38.0 919.0,38.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="913.0,38.0 922.0,42.0 922.0,34.0" fill="#272727"/>
+<polyline points="337.0,72.0 337.0,130.0 95.0,130.0 95.0,190.0" fill="none" stroke="#272727" stroke-width="2.3"/>
+<polygon points="95.0,196.0 99.0,187.0 91.0,187.0" fill="#272727"/>
+</svg>

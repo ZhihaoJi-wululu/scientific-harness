@@ -65,6 +65,9 @@ button:disabled.plain,.dark:disabled {opacity:.52}
 #cancelWiki {margin-top:10px}
 .docRows section {border-top:1px solid var(--line);padding:14px 0}
 .docRows p {margin:6px 0}
+.neighbors {margin-top:10px;padding:8px 12px;border-left:2px solid #888;background:#f6f6f4}
+.neighbors p {display:grid;gap:3px;padding:6px 0;font-size:14px;overflow-wrap:anywhere}
+.neighbors strong,.neighbors small {font-size:12px;color:var(--muted)}
 .answerText {border-left:3px solid var(--red);padding:14px 20px;background:var(--paper)}
 .answerText p {margin-top:9px}
 .answerText button {font-family:var(--mono)}

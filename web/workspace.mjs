@@ -1,4 +1,4 @@
-import {compileWiki,retrieve,wikiQuestion,wikiNotes,wikiContext,markdownWiki,citation,locator} from './wiki.mjs';
+import {compileWiki,retrieve,wikiQuestion,wikiNotes,wikiContext,markdownWiki,citation,locator,adjacentPassages} from './wiki.mjs';
 import {fromText,parseFile,addSource} from './intake.mjs';
 import {draw} from './graph.mjs';
 
@@ -239,6 +239,19 @@ export function wikiWorkspace(ui) {
       };
       label.append(cb,el('span',p.id+'　'+citation(p)));
       row.append(label,el('p',p.text),el('p','检索依据　'+p.via,'note'));
+      const nearby=adjacentPassages(graph,p.id);
+      if (nearby.length) {
+        const detail=el('details','','neighbors');
+        detail.append(el('summary','查看前后文'));
+        for (const line of nearby) {
+          const context=el('p');
+          const label=el('strong',line.id+'　'+line.origin.at);
+          context.append(label,el('span',line.text));
+          detail.append(context);
+        }
+        detail.append(el('small','展开只供对照。发送范围以勾选的原段为准。'));
+        row.append(detail);
+      }
       list.append(row);
     }
     showDialog('选择本轮送入模型的原段',list,btn('完成筛选',closeDialog,'dark'));
@@ -291,7 +304,18 @@ export function wikiWorkspace(ui) {
   $('wikiQ').onchange=()=>{if (!records.length) match();};
   $('useNotes').onchange=()=>{ui.clearAnswer();match();};
   $('viewPack').onclick=()=>{
-    try { showDialog('Wiki 上下文包',el('pre',JSON.stringify(packet(),null,2))); }
+    try {
+      const pack=packet();
+      const content=JSON.stringify(pack,null,2);
+      const save=btn('导出本轮证据',()=>{
+        const a=el('a');
+        a.href=URL.createObjectURL(new Blob([content+'\n'],{type:'application/json'}));
+        a.download='context-'+pack.version+'.json';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      },'dark');
+      showDialog('Wiki 上下文包',save,el('p','包含选中的原文、来源和回写内容，请妥善保管。','note'),el('pre',content));
+    }
     catch(e) { showDialog('本轮材料',el('p',e.message)); }
   };
   $('viewHits').onclick=hitList;

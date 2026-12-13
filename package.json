@@ -1,6 +1,7 @@
 {
   "name": "scientific-harness",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "科研 Harness · 编译文献与组会记录，基于 Wiki 图谱问答与核验引文",
@@ -9,7 +10,9 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "evidence": "node scripts/evidence.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
   },
   "dependencies": {
     "fflate": "0.8.4",

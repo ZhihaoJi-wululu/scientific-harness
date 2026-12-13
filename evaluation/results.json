@@ -1,0 +1,597 @@
+{
+  "cutoff": 3,
+  "tasksSha256": "510a6619e2b14004ceb16a23413842c3e788fa5ea180598dd4d1987be9136ef0",
+  "datasets": {
+    "course": {
+      "sources": 3,
+      "records": 14,
+      "topics": 12,
+      "sha256": "886836da1d6f08b19bf9c22111e83c846312e535f01a6a40402b994b60969f78"
+    },
+    "review": {
+      "sources": 3,
+      "records": 18,
+      "topics": 16,
+      "sha256": "5ef376dc7c71d55b50195f6883cbe0818cf43a2e29b54d3da6b2f2e5b7181f99"
+    }
+  },
+  "baseline": {
+    "hit1": [
+      15,
+      16
+    ],
+    "coverage": [
+      20,
+      23
+    ],
+    "complete": [
+      13,
+      16
+    ],
+    "noResult": [
+      0,
+      2
+    ]
+  },
+  "wiki": {
+    "hit1": [
+      16,
+      16
+    ],
+    "coverage": [
+      19,
+      23
+    ],
+    "complete": [
+      12,
+      16
+    ],
+    "noResult": [
+      0,
+      2
+    ]
+  },
+  "rows": [
+    {
+      "id": "A01",
+      "corpus": "course",
+      "question": "F2PF 的 49% 是完整解决率吗？",
+      "required": [
+        [
+          "S1P2"
+        ],
+        [
+          "S1P4",
+          "S3P4"
+        ],
+        [
+          "S3P2"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P2",
+          "S2P2",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": false
+      },
+      "wiki": {
+        "ids": [
+          "S1P2",
+          "S2P1",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": false
+      }
+    },
+    {
+      "id": "A02",
+      "corpus": "course",
+      "question": "SWE-bench Verified 子集的窗口和限时是多少？",
+      "required": [
+        [
+          "S1P1"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P1",
+          "S1P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S1P1",
+          "S1P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "A03",
+      "corpus": "course",
+      "question": "完整解决的任务数怎样变化？",
+      "required": [
+        [
+          "S1P3"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P3",
+          "S3P2",
+          "S2P1"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S1P3",
+          "S3P2",
+          "S3P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "A04",
+      "corpus": "course",
+      "question": "组会决定如何分别报告两项指标？",
+      "required": [
+        [
+          "S2P1"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P1",
+          "S3P5",
+          "S2P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P1",
+          "S3P5",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "A05",
+      "corpus": "course",
+      "question": "“上下文包”是否已经定名？",
+      "required": [
+        [
+          "S2P3"
+        ],
+        [
+          "S2P4"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P1",
+          "S2P3",
+          "S1P2"
+        ],
+        "hit1": false,
+        "covered": 1,
+        "all": false
+      },
+      "wiki": {
+        "ids": [
+          "S2P3",
+          "S1P1",
+          "S2P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": false
+      }
+    },
+    {
+      "id": "A06",
+      "corpus": "course",
+      "question": "下次组会前要摘录什么？",
+      "required": [
+        [
+          "S2P5"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P5",
+          "S2P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P5",
+          "S2P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "A07",
+      "corpus": "course",
+      "question": "完整解决率的分子、分母和算式是什么？",
+      "required": [
+        [
+          "S3P2"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S3P2",
+          "S2P1",
+          "S1P3"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S3P2",
+          "S2P1",
+          "S3P5"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "A08",
+      "corpus": "course",
+      "question": "F2PF 如何对任务取平均？",
+      "required": [
+        [
+          "S1P4",
+          "S3P4"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P4",
+          "S3P4",
+          "S1P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S1P4",
+          "S3P4",
+          "S1P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "B01",
+      "corpus": "review",
+      "question": "样本划分以什么为分组单位？",
+      "required": [
+        [
+          "S2P2"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P2",
+          "S1P2",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P2",
+          "S2P3",
+          "S1P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "B02",
+      "corpus": "review",
+      "question": "样本划分的随机种子是多少？",
+      "required": [
+        [
+          "S2P3"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P3",
+          "S1P2",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P3",
+          "S1P2",
+          "S3P2"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "B03",
+      "corpus": "review",
+      "question": "青松项目的缺失值由谁复核？",
+      "required": [
+        [
+          "S1P4"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P4",
+          "S1P2",
+          "S3P1"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S1P4",
+          "S2P6",
+          "S3P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "B04",
+      "corpus": "review",
+      "question": "缺失值使用哪个集合的统计量，旧脚本错在哪里？",
+      "required": [
+        [
+          "S2P5"
+        ],
+        [
+          "S3P4"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S3P4",
+          "S1P3",
+          "S3P3"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": false
+      },
+      "wiki": {
+        "ids": [
+          "S3P4",
+          "S1P4",
+          "S2P6"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": false
+      }
+    },
+    {
+      "id": "B05",
+      "corpus": "review",
+      "question": "单列缺失率超过 30% 怎么办？",
+      "required": [
+        [
+          "S2P6"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P6",
+          "S1P4",
+          "S3P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P6",
+          "S1P4",
+          "S3P4"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": true
+      }
+    },
+    {
+      "id": "B06",
+      "corpus": "review",
+      "question": "复查样本划分时发现了什么，修订后交集如何？",
+      "required": [
+        [
+          "S3P2"
+        ],
+        [
+          "S3P3"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S3P2",
+          "S1P2",
+          "S3P3"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S3P2",
+          "S1P2",
+          "S2P3"
+        ],
+        "hit1": true,
+        "covered": 1,
+        "all": false
+      }
+    },
+    {
+      "id": "B07",
+      "corpus": "review",
+      "question": "站点外验证从提议到排期有哪些记录？",
+      "required": [
+        [
+          "S1P5"
+        ],
+        [
+          "S3P6"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S1P5",
+          "S3P6",
+          "S1P4"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S1P5",
+          "S3P6",
+          "S1P4"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": true
+      }
+    },
+    {
+      "id": "B08",
+      "corpus": "review",
+      "question": "怎样划分重复访视，修订后如何检查受试者编号？",
+      "required": [
+        [
+          "S2P2"
+        ],
+        [
+          "S3P3"
+        ]
+      ],
+      "baseline": {
+        "ids": [
+          "S2P2",
+          "S3P2",
+          "S3P3"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": true
+      },
+      "wiki": {
+        "ids": [
+          "S2P2",
+          "S3P2",
+          "S3P3"
+        ],
+        "hit1": true,
+        "covered": 2,
+        "all": true
+      }
+    },
+    {
+      "id": "N01",
+      "corpus": "course",
+      "question": "论文投稿期刊的影响因子是多少？",
+      "required": [],
+      "baseline": {
+        "ids": [
+          "S2P5",
+          "S2P4"
+        ],
+        "empty": false
+      },
+      "wiki": {
+        "ids": [
+          "S2P5",
+          "S2P4"
+        ],
+        "empty": false
+      }
+    },
+    {
+      "id": "N02",
+      "corpus": "review",
+      "question": "训练集包含多少份病历？",
+      "required": [],
+      "baseline": {
+        "ids": [
+          "S2P2",
+          "S2P5",
+          "S3P2"
+        ],
+        "empty": false
+      },
+      "wiki": {
+        "ids": [
+          "S2P2",
+          "S3P2",
+          "S2P5"
+        ],
+        "empty": false
+      }
+    }
+  ]
+}

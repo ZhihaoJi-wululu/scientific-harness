@@ -1,0 +1,20 @@
+[
+  {"id":"A01","corpus":"course","question":"F2PF 的 49% 是完整解决率吗？","required":[["S1P2"],["S1P4","S3P4"],["S3P2"]]},
+  {"id":"A02","corpus":"course","question":"SWE-bench Verified 子集的窗口和限时是多少？","required":[["S1P1"]]},
+  {"id":"A03","corpus":"course","question":"完整解决的任务数怎样变化？","required":[["S1P3"]]},
+  {"id":"A04","corpus":"course","question":"组会决定如何分别报告两项指标？","required":[["S2P1"]]},
+  {"id":"A05","corpus":"course","question":"“上下文包”是否已经定名？","required":[["S2P3"],["S2P4"]]},
+  {"id":"A06","corpus":"course","question":"下次组会前要摘录什么？","required":[["S2P5"]]},
+  {"id":"A07","corpus":"course","question":"完整解决率的分子、分母和算式是什么？","required":[["S3P2"]]},
+  {"id":"A08","corpus":"course","question":"F2PF 如何对任务取平均？","required":[["S1P4","S3P4"]]},
+  {"id":"B01","corpus":"review","question":"样本划分以什么为分组单位？","required":[["S2P2"]]},
+  {"id":"B02","corpus":"review","question":"样本划分的随机种子是多少？","required":[["S2P3"]]},
+  {"id":"B03","corpus":"review","question":"青松项目的缺失值由谁复核？","required":[["S1P4"]]},
+  {"id":"B04","corpus":"review","question":"缺失值使用哪个集合的统计量，旧脚本错在哪里？","required":[["S2P5"],["S3P4"]]},
+  {"id":"B05","corpus":"review","question":"单列缺失率超过 30% 怎么办？","required":[["S2P6"]]},
+  {"id":"B06","corpus":"review","question":"复查样本划分时发现了什么，修订后交集如何？","required":[["S3P2"],["S3P3"]]},
+  {"id":"B07","corpus":"review","question":"站点外验证从提议到排期有哪些记录？","required":[["S1P5"],["S3P6"]]},
+  {"id":"B08","corpus":"review","question":"怎样划分重复访视，修订后如何检查受试者编号？","required":[["S2P2"],["S3P3"]]},
+  {"id":"N01","corpus":"course","question":"论文投稿期刊的影响因子是多少？","required":[]},
+  {"id":"N02","corpus":"review","question":"训练集包含多少份病历？","required":[]}
+]

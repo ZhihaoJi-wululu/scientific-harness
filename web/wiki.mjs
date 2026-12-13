@@ -185,6 +185,15 @@ export function retrieve(graph, question, focus = '', limit = 10, notes = []) {
   return found;
 }
 
+// Context for the reader only. Do not extend the passages sent to the model.
+export function adjacentPassages(graph,id) {
+  const current=graph.records.get(id);
+  if (!current) throw new InputError('此段不在当前编译版本中。');
+  const keys=graph.documents.get(current.doc).ids;
+  const index=keys.indexOf(id);
+  return [keys[index-1],keys[index+1]].filter(Boolean).map(key=>graph.records.get(key));
+}
+
 export function wikiNotes(graph,runs) {
   const notes = [];
   for (const run of runs) for (const c of run.claims) {
