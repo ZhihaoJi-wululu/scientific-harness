@@ -5,29 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>科研 Harness · 证据工作台</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/wiki.css">
   <script type="module" src="/app.mjs"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
     <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M6 3v34M34 3v34M6 20h28" stroke="currentColor" stroke-width="6"/><path d="M13 20h14" stroke="#b32624" stroke-width="6"/></svg>科研 Harness</div>
-    <nav aria-label="页面"><button id="work" aria-current="page">工作台</button><button id="history">运行记录 <span id="count">0</span></button></nav>
+    <nav aria-label="页面"><button id="wiki" aria-current="page">Wiki 图谱</button><button id="work">原段核验</button><button id="history">运行记录 <span id="count">0</span></button></nav>
     <button class="status" id="settings"><i></i><span id="model">检查配置</span><span aria-hidden="true"> ↗</span></button>
   </div>
 </header>
 <main class="wrap">
-  <div class="heading"><div><p class="eyebrow">SCIENTIFIC HARNESS &nbsp; / &nbsp; <span id="kicker">01</span></p><h1 id="title">科研证据工作台</h1></div>
+  <div class="heading"><div><p class="eyebrow">SCIENTIFIC HARNESS &nbsp; / &nbsp; <span id="kicker">01</span></p><h1 id="title">科研 Wiki 工作台</h1></div>
     <div class="project-actions"><button id="guide" class="plain">使用指南 <b>?</b></button>
       <button id="openProject">打开项目</button><button id="saveProject">保存项目 ↓</button>
       <input id="projectFile" type="file" accept=".json" hidden aria-label="项目文件"></div>
   </div>
-  <section id="workspace">
+    <section id="wikiPage">
+    <div class="wikiLayout">
+      <aside class="panel intake">
+        <div class="row panelhead"><h2>来源库</h2><button id="pasteNote" class="plain">＋ 贴入纪要</button></div>
+        <div class="inner">
+          <button id="upload" class="drop"><span class="plus">＋</span> 导入源文件<small>PDF · DOCX · MD · TXT</small></button>
+          <input hidden type="file" id="fileSet" accept=".pdf,.txt,.md,.markdown,.docx" multiple aria-label="批量导入源文件">
+          <div class="row sourceCount"><p class="note" id="picked"></p><button id="allDocs" class="plain">全选</button></div>
+          <div id="materials"></div>
+          <p class="note" id="importStatus" role="status"></p>
+          <button id="compile" class="dark">编译 Wiki</button>
+        </div>
+      </aside>
+      <section class="panel map">
+        <div class="row panelhead"><h2>主题图谱</h2><button id="exportWiki" class="plain">导出 Wiki ↓</button></div>
+        <div id="graphContent">
+          <div class="row graphStats"><span id="stats"></span><button id="topics" class="plain">主题索引 ↗</button></div>
+          <svg id="graph" viewBox="0 0 560 400" aria-label="来源与主题的可交互关系图"></svg>
+          <div class="legend"><span><i class="square"></i>来源</span><span><i></i>主题</span><span><i class="line"></i>关联</span><span><i class="redline"></i>当前主题</span></div>
+          <div class="row pageSummary"><div><div id="focusName"></div><p class="note" id="focusMeta"></p></div>
+            <button id="readTopic">查看主题页</button></div>
+        </div>
+        <div class="placeholder" id="notCompiled" hidden>选择材料并编译 Wiki，即可查看主题页与证据关系。</div>
+      </section>
+      <section class="panel ask">
+        <div class="row panelhead"><h2>基于 Wiki 提问</h2><button class="plain" id="viewPack">上下文包 ↗</button></div>
+        <div class="inner">
+          <div class="row scopeRow"><span id="wikiScope">全部主题</span><button id="unpin" hidden class="plain">取消聚焦</button></div>
+          <textarea id="wikiQ" rows="3" maxlength="1000" aria-label="基于 Wiki 提问" placeholder="输入问题，工作台会从图谱中查找原段"></textarea>
+          <div class="row hitHead"><b id="hitCount"></b><button class="plain" id="viewHits">筛选原段</button></div>
+          <div id="hits"></div>
+          <label id="remember" hidden><input type="checkbox" id="useNotes" checked>带入有原段支持的已核判断</label>
+          <button id="askWiki" class="primary" disabled>生成有出处的回答　→</button>
+          <button id="cancelWiki" hidden>停止本轮</button>
+          <p class="note" id="wikiHint"></p>
+          <button class="plain red" id="configureWiki">设置模型接口 ↗</button>
+          <p id="wikiError" role="alert" class="gap" hidden></p>
+        </div>
+      </section>
+    </div>
+    <section class="panel results" id="answers" aria-live="polite" hidden></section>
+  </section>
+  <section id="workspace" hidden>
     <ol class="steps" aria-label="科研任务的六个环节">
       <li>知识</li><li>上下文</li><li>约束</li><li>执行</li><li>验证</li><li>回写</li>
     </ol>
     <div class="panes">
       <section class="panel">
-        <div class="row panelhead"><h2>来源材料</h2><button id="edit">编辑或导入</button></div>
+        <div class="row panelhead"><h2>来源材料</h2><button id="edit">编辑为新版本</button></div>
         <div class="inner">
           <div class="row"><select id="sample" aria-label="选择来源"></select><span id="version" class="tag"></span></div>
           <div class="row small"><p id="total"></p><button class="plain" id="toggle">清空选择</button></div>
@@ -57,7 +100,7 @@
     <section class="panel results" id="results" hidden aria-live="polite"></section>
   </section>
   <section id="archive" hidden></section>
-  <footer>材料和记录仅保留在当前页面。关闭前可保存为本地项目，下次打开继续工作。</footer>
+  <footer>文件在本机解析，提问时仅发送本轮上下文与任务指令。关闭前可保存为本地项目，下次打开继续工作。</footer>
 </main>
 <dialog id="dialog" aria-labelledby="dialogtitle">
   <div class="row panelhead"><h2 id="dialogtitle"></h2><button class="close" aria-label="关闭">×</button></div>

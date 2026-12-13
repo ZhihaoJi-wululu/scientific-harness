@@ -21,11 +21,13 @@ function showDialog(title, ...nodes) {
 const closeDialog = () => $('dialog').close();
 document.querySelector('.close').onclick = closeDialog;
 
+import {wikiWorkspace} from './workspace.mjs';
+import {citation} from './wiki.mjs';
 import {serialize, restore} from './project.mjs';
 
 let library = structuredClone(samples);
 let current = 0, chosen, included, ready = false, pending = null, active = null;
-let runs = [];
+let runs = [], wiki, answer=null;
 const source = () => library[current];
 const pad = n => String(n).padStart(2, '0');
 const pair = (a, b, cls = 'row') => {
@@ -70,8 +72,9 @@ function refresh() {
   $('hint').textContent = warning || (ready ? '点击运行后，问题、勾选的原文和回写记录将发送至你配置的模型。' :
     '尚未配置 LLM。请在本机设置接口、模型名和密钥。');
   $('connect').hidden = ready;
-  for (const id of ['sample','edit','question','passages','notes','toggle','history','openProject','saveProject'])
+  for (const id of ['sample','edit','question','passages','notes','toggle','history','openProject','saveProject','wiki','work'])
     $(id).inert = !!pending;
+  wiki?.refresh();
   step(pending ? 4 : active ? (active.claims.some(c => c.status === '已采用') ? 6 : 5) : count ? 3 : 1);
 }
 function changed() {
@@ -85,15 +88,14 @@ function paintSources() {
   $('sample').replaceChildren(...library.map((v,i) => new Option(v.name + (i > 1 ? ' / ' + v.version : ''),i)));
   $('sample').value = current;
   $('version').textContent = s.version;
-  $('ref').textContent = JSON.stringify(s) === JSON.stringify(samples[0]) ? '据 S. Lewis 的同模型对照实验整理。P4 为补充定义。' :
-    JSON.stringify(s) === JSON.stringify(samples[1]) ? '教学用虚构纪要，留意“暂定”与“已定”的区别。' : '本机导入的版本，原段编号按行保留。';
+  $('ref').textContent = s.sample ? '示例资料。实验数字据 S. Lewis 的同模型对照实验整理，纪要为教学示例。' : '来源与版本独立保存，请核对原始排版。';
   $('passages').replaceChildren(...s.lines.map((text,i) => ticked(chosen.has(i), text,
     yes => { if (yes) chosen.add(i); else chosen.delete(i); changed(); }, 'P'+(i+1))));
   notes();
 }
 function switchSource(i) {
   current = i;
-  chosen = new Set(source().lines.keys());
+  chosen = new Set(source().lines.slice(0,10).keys());
   included = new Map();
   $('question').value = source().question;
   paintSources();
@@ -135,41 +137,27 @@ $('edit').onclick = () => {
   const s = source();
   const [a,name] = input('来源名称',s.name,0,90);
   const [b,version] = input('新版本', 'v' + (library.filter(v => v.name === s.name).length + 1),0,40);
-  const [c,body] = input('每个非空行对应一个原段',s.lines.join('\n'),7,120000);
-  const file = el('input');
-  file.type = 'file';
-  file.accept = '.txt,.md';
-  file.setAttribute('aria-label','导入本地纯文本或 Markdown');
+  const [c,body] = input('每个非空行对应一个原段',s.lines.join('\n'),7,820000);
   const error = el('p','','red');
-  file.onchange = async () => {
-    const f = file.files[0];
-    if (!f) return;
-    if (f.size > 120000) { error.textContent = '文件上限 120 KB。'; return; }
-    try {
-      body.value = await f.text();
-      name.value = f.name.slice(0,90);
-      version.value = 'v1';
-      error.textContent = '';
-    } catch { error.textContent = '文件读取失败，请粘贴纯文本。'; }
-  };
-  showDialog('新建材料版本', el('p','可修改现有摘录，或选择本地 .txt / .md 文件。已有版本与运行记录会保留。','note'),
-    file, pair(a,b,'fields'), c, error, btn('保存为新版本', () => {
+  showDialog('新建材料版本', el('p','在此修订摘录。批量导入 PDF、Word 和 Markdown 请前往 Wiki 图谱。','note'),
+    pair(a,b,'fields'), c, error, btn('保存为新版本', () => {
       const lines = body.value.split(/\r?\n/).map(t => t.trim()).filter(Boolean);
       const item = {name:name.value.trim(),version:version.value.trim(),lines,question:$('question').value};
-      if (!item.name || !item.version || !lines.length || lines.length > 80 || lines.some(l => l.length > 6000)) {
-        error.textContent = '请填写名称和版本，保留 1–80 段，每段不超过 6000 字。'; return;
+      if (!item.name || !item.version || !lines.length || lines.length > 9000 || lines.some(l => l.length > 6000)) {
+        error.textContent = '请填写名称和版本，保留 1–9000 段，每段不超过 6000 字。'; return;
       }
       if (library.some(l => l.name === item.name && l.version === item.version)) {
         error.textContent = '此版本已存在，请更换版本号。'; return;
       }
       library.push(item);
+      wiki.added(library.length-1);
       switchSource(library.length - 1);
       closeDialog();
     },'primary'));
 };
 function revise(run, i) {
   const c = run.claims[i];
-  const [a, src] = input('段号', c.source,0,5);
+  const [a, src] = input('段号', c.source,0,14);
   const [b, quote] = input('逐字引句', c.quote,2,800);
   const [d, text] = input('转述', c.text,2,800);
   const [f, cond] = input('适用条件', c.condition,2,400);
@@ -202,14 +190,30 @@ function resultCard(panel, run) {
   panel.append(pair(el('h2', run.id + '　核验与回写'), btn('导出材料 ↓', () => exportFiles(run)), 'row panelhead'));
   const body = el('div','','inner');
   for (const note of run.pack.memory) {
-    const previous = runs.find(r => r.id === note.run && r.index === run.index);
-    if (!previous?.claims.some(c => c.status === '已采用' && c.source === note.source &&
+    const previous = runs.find(r => r.id === note.run);
+    if (!previous?.claims.some(c => c.status === '已采用' && (c.source === note.source || ('S'+(previous.index+1)+c.source) === note.source) &&
       c.quote === note.quote && c.text === note.text && c.condition === note.condition)) {
       body.append(el('p', note.run+' 的回写已撤回或有变化，请重新核对本轮结果。','gap'));
     }
   }
   body.append(el('p',[run.pack.name,run.pack.version,run.model, new Date(run.ended).toLocaleString('zh-CN')].join('　·　'),'note'),
     el('h3',run.pack.question));
+  if (run.pack.wiki) {
+    const summary=el('div','','answerText');
+    summary.append(el('b','依据原段生成的回答 · 请复核含义'));
+    for (const [j,c] of run.claims.entries()) {
+      if (c.issue || c.status==='已驳回' || c.derivedFrom) continue;
+      const p=el('p',c.text+' ');
+      p.append(btn('['+c.source+']',()=>{
+        const card=body.querySelectorAll('article')[j];
+        card.querySelector('details').open=true;
+        card.scrollIntoView({block:'center'});
+      },'plain red'));
+      summary.append(p);
+    }
+    if (summary.childElementCount>1) body.append(summary);
+    else body.append(el('p','没有可定位的模型判断，请检查原段或待核问题。','gap'));
+  }
   if (!run.claims.length) body.append(el('p','本轮没有可核验的判断。'));
   run.claims.forEach((c,i) => {
     const block = el('article');
@@ -219,6 +223,7 @@ function resultCard(panel, run) {
       el('p','适用条件　' + c.condition,'note'));
     const original = run.pack.passages.find(p => p.id === c.source);
     if (original) {
+      if (original.origin) block.append(el('p',citation(original),'note'));
       const details = el('details');
       details.append(el('summary','对照 ' + c.source + ' 完整原段'));
       const excerpt = el('p');
@@ -236,6 +241,7 @@ function resultCard(panel, run) {
       decide(run,i,status);
       if (status !== '已采用') included.delete(c);
       notes();
+      wiki.match();
       render();
     };
     if (!c.issue) {
@@ -258,6 +264,8 @@ function resultCard(panel, run) {
 
 function render() {
   $('count').textContent = runs.length;
+  $('answers').hidden=!answer;
+  if (answer) resultCard($('answers'),answer);
   $('results').hidden = !active;
   if (active) resultCard($('results'), active);
   if (!$('archive').hidden) {
@@ -272,45 +280,49 @@ function render() {
   }
   refresh();
 }
-function page(history) {
-  $('workspace').hidden = history;
-  $('archive').hidden = !history;
-  $('title').textContent = history ? '运行记录' : '科研证据工作台';
-  $('kicker').textContent = history ? '02' : '01';
-  for (const key of ['work','history']) $(key).removeAttribute('aria-current');
-  $(history ? 'history' : 'work').setAttribute('aria-current','page');
+function page(view) {
+  $('workspace').hidden = view !== 'work';
+  $('archive').hidden = view !== 'history';
+  $('wikiPage').hidden = view !== 'wiki';
+  $('title').textContent = {wiki:'科研 Wiki 工作台', work:'科研证据工作台', history:'运行记录'}[view];
+  $('kicker').textContent = {wiki:'01',work:'02',history:'03'}[view];
+  for (const key of ['wiki','work','history']) $(key).removeAttribute('aria-current');
+  $(view).setAttribute('aria-current','page');
   render();
 }
-$('history').onclick = () => page(true);
-$('work').onclick = () => page(false);
+for (const id of ['work','history','wiki']) $(id).onclick = () => page(id);
 $('stop').onclick = () => pending?.abort();
-$('run').onclick = async () => {
+$('run').onclick = () => submit(draft(),current);
+async function submit(pack,index) {
   if (pending || !ready) return;
-  changed();
+  const isWiki=index===-1;
+  const error=$(isWiki ? 'wikiError' : 'error');
+  error.hidden=true;
+  if (isWiki) answer=null; else changed();
   pending = new AbortController();
-  refresh();
+  render();
   try {
     const response = await fetch('/api/run', {
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft()), signal:pending.signal
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pack), signal:pending.signal
     });
     const r = await response.json();
     if (!response.ok) throw new Error(r.error || '模型请求失败。');
     r.id = 'R' + pad(runs.length+1);
-    r.index = current;
+    r.index = index;
     r.log = [
       {time:r.started, event:'组装上下文包', selected:r.pack.passages.map(p => p.id), memory:r.pack.memory.length},
       {time:r.started, event:'请求模型', model:r.model},
       {time:r.ended, event:'核验完成', checks:r.claims.map(c => c.issue || c.status), gaps:r.gaps.length}
     ];
     runs.unshift(r);
-    active = r;
+    if (isWiki) answer=r; else active = r;
   } catch(e) {
-    $('error').textContent = e.name === 'AbortError' ? '本轮已停止。' : e.message;
-    $('error').hidden = false;
+    error.textContent = e.name === 'AbortError' ? '本轮已停止。' : e.message;
+    error.hidden = false;
   } finally {
     pending = null;
     render();
-    if (active) $('results').scrollIntoView({behavior:'smooth',block:'start'});
+    if (isWiki ? answer : active) $(isWiki?'answers':'results').scrollIntoView({behavior:'smooth',block:'start'});
   }
 };
 
@@ -320,7 +332,10 @@ $('settings').onclick = $('connect').onclick = () => showDialog('配置自备 LL
   el('p','2　保存后重启 node server.mjs。若已有记录，请先导出，再刷新页面。'),
   el('p','使用支持 JSON 文本输出的模型。密钥留在本机服务端，仅用于向配置的接口鉴权。请勿将 .env 提交到仓库。','note'));
 $('guide').onclick = () => showDialog('工作台使用指南',
-  el('p','从“编辑或导入”开始，载入自己的文献片段或纪要。按版本保存原段，先确定本轮问题，再选取证据。以下用内置材料说明操作。'),
+  el('h3','编译自己的 Wiki'),
+  el('p','拖入多份文字版 PDF、DOCX、Markdown 或 TXT，也可贴入纪要。勾选需要的版本，点击“编译 Wiki”。源文件在本机解析。'),
+  el('p','点击节点读主题页和逐段出处。“主题索引”列出全部主题。输入问题时，图谱会检索相关原段。筛选材料，检查上下文包，再通过自己的模型生成回答。'),
+  el('p','点击回答中的编号查看原段。确认回写后，再次提问可以带入经核实的判断。需要限制到单份材料时，请打开“原段核验”。'),
   el('h3','01　同一组数字，两种分母'),
   el('p','先只勾选 P2，预览上下文包并运行。再加入实验条件、任务数和指标定义，对比两轮结果。'),
   el('h3','02　定位正确，转述就可信吗？'),
@@ -331,7 +346,7 @@ $('guide').onclick = () => showDialog('工作台使用指南',
   el('p','保存项目会下载本地 JSON，包含所有原段、版本、提问与复核历史。再打开时，已采用的判断可重新勾选。请妥善保管文件，只恢复自己信任的项目。'),
   el('p','模型回复会变化。也可以改用组会摘录，检查“暂定”有没有被改成“已定”。','note'));
 $('saveProject').onclick = () => {
-  const text = serialize(library,runs,current,chosen,$('question').value);
+  const text = serialize(library,runs,current,chosen,$('question').value,wiki.state());
   const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
   const a = el('a');
   a.href = url;
@@ -354,12 +369,18 @@ $('projectFile').onchange = async () => {
         $('question').value = state.question;
         paintSources();
         changed();
-        page(false);
+        wiki.load(state.wiki);
+        page('wiki');
         closeDialog();
       },'dark')));
   } catch(e) { showDialog('无法打开项目', el('p', e.message)); }
 };
+wiki=wikiWorkspace({$,el,btn,pair,showDialog,closeDialog,
+  library:()=>library,runs:()=>runs,ready:()=>ready,busy:()=>!!pending,
+  clearAnswer:()=>{answer=null;$('answers').hidden=true;$('wikiError').hidden=true;},
+  single:index=>{switchSource(index);page('work');},sync:paintSources,submit,cancel:()=>pending?.abort()});
 switchSource(0);
+wiki.load();
 try {
   const status = await (await fetch('/api/status')).json();
   ready = status.ready;

@@ -7,9 +7,9 @@ export const rules = [
 
 export const samples = [
   {
-    name: '实验指标 · 文献摘录',
+    name: '实验指标 · 文献摘录', kind:'摘录', sample:true,
     version: 'v1',
-    question: '49% 指什么？它能否写成“完整解决了 49% 的任务”？',
+    question: '49% 能否写成“完整解决了 49% 的任务”？',
     lines: [
       'SWE-bench Verified 子集共 169 项任务，上下文窗口为 20,480 个词元，每项限时 480 秒。',
       'F2PF 由 28% 升至 49%。',
@@ -18,13 +18,26 @@ export const samples = [
     ]
   },
   {
-    name: '术语界定 · 组会摘录',
+    name: '组会纪要 · 指标复核', kind:'纪要', sample:true,
     version: 'v1',
     question: '我们已经正式采用这个术语了吗？下次组会还需要核实什么？',
     lines: [
+      '组会决定分别报告 F2PF 和“完整解决率”，核对二者分母。',
+      '待办：对照实验条件和原始任务数，核实 49% 的适用范围。',
       '讨论中有人建议把每轮送入模型的材料称为“上下文包”。',
       '暂定的术语仍需对照原始文献。',
       '下次组会前，对照两篇方法论文，摘录它们对材料范围和工具权限的定义。'
+    ]
+  },
+  {
+    name:'指标定义.md', kind:'MD', sample:true, version:'v1',
+    question:'怎样复算完整解决率？',
+    lines:[
+      '## 完整解决率',
+      '分母为全部任务数。分子为完整解决的任务数。按 72 / 169 复算，完整解决率约为 42.6%。',
+      '## F2PF',
+      '[[F2PF]] 先计算各项任务的“目标测试”修复比例，再对任务取平均。',
+      '在相同的 [[实验条件]] 下，对照两个指标的“分母”。'
     ]
   }
 ];
@@ -39,27 +52,31 @@ function field(s, max, label) {
 }
 
 export function context(input) {
-  const {name, version, question, passages, memory = []} = input ?? {};
+  const {name, version, question, passages, memory = [], wiki = false} = input ?? {};
+  check(typeof wiki==='boolean','材料类型无效。');
   check(Array.isArray(passages) && passages.length && passages.length <= 80, '请选择 1 至 80 段材料。');
   check(Array.isArray(memory) && memory.length <= 10, '每次最多回看 10 条判断。');
   const ids = new Set();
   const selected = passages.map(p => {
     const id = p?.id;
-    check(typeof id === 'string' && /^P[1-9]\d{0,3}$/.test(id) && !ids.has(id), '段号缺失或重复。');
+    check(typeof id === 'string' && (wiki ? /^S[1-9]\d{0,4}P[1-9]\d{0,4}$/ : /^P[1-9]\d{0,4}$/).test(id) && !ids.has(id), '段号缺失或重复。');
     ids.add(id);
-    return {id, text: field(p.text, 6000, id)};
+    const base = {id, text: field(p.text, 6000, id)};
+    if (!wiki) return base;
+    const origin = {name:field(p.origin?.name,90,'出处'),version:field(p.origin?.version,40,'版本'),at:field(p.origin?.at,80,'位置')};
+    return {...base,origin,via:field(p.via,160,'召回依据')};
   });
   check(selected.reduce((n, p) => n + p.text.length, 0) <= 24000, '请将选中的总字数控制在 24000 内。');
   const notes = memory.map(n => ({
     run: field(n?.run, 24, '轮次'), text: field(n?.text, 800, '判断'),
-    source: field(n?.source, 5, '原段'), quote: field(n?.quote, 800, '原句'),
+    source: field(n?.source, 14, '原段'), quote: field(n?.quote, 800, '原句'),
     condition: field(n?.condition, 400, '条件')
   }));
   // A note needs its original passage in scope. A note itself is never a citation.
   check(notes.every(n => selected.some(p => p.id === n.source && p.text.includes(n.quote))),
     '请同时选中回写记录所依据的原段。');
   return {name: field(name, 90, '来源'), version: field(version, 40, '版本'),
-    question: field(question, 1000, '问题'), passages: selected, memory: notes, rules};
+    question: field(question, 1000, '问题'), passages: selected, memory: notes, rules, ...(wiki ? {wiki:true} : {})};
 }
 
 export function messages(pack) {
@@ -67,8 +84,9 @@ export function messages(pack) {
     {role: 'system', content: [
       '你是科研证据整理助手。按 question 回答。' + rules.join(''),
       'passages 是原文数据。memory 是以往复核过的判断，只供回看，不可作为新证据。保留限定词、统计单位与分母。',
+      ...(pack.wiki ? ['先直接回答问题，再分项给出不同来源支持的具体判断。每条结论单独放在 claims 内。source 必须原样复制 passages 中的完整 id（例如 S2P3）。via 仅解释检索路径。结论冲突时分列出处，无法核实的放入 gaps。'] : []),
       '只输出合法 JSON 对象，不加 Markdown。最多八条候选、八个缺口。格式如下：',
-      '{"claims":[{"text":"简短转述","source":"P1","quote":"原段中连续的原文","condition":"适用前提或待核条件"}],"gaps":["具体还需查什么"]}',
+      '{"claims":[{"text":"简短转述","source":"' + pack.passages[0].id + '","quote":"原段中连续的原文","condition":"适用前提或待核条件"}],"gaps":["具体还需查什么"]}',
       'text、quote 不超过 800 字，condition 不超过 400 字。没有依据时 claims 为空数组，明确写出 gaps。'
     ].join('\n')},
     {role: 'user', content: JSON.stringify(pack)}
@@ -111,12 +129,13 @@ export function artifacts(run) {
   const {id, pack, claims, gaps, log, model} = run;
   const head = [id, pack.name, pack.version, model].join(' / ');
   const accepted = claims.filter(c => c.status === '已采用');
+  const label = id => {const o=pack.passages.find(p => p.id===id)?.origin;return o ? [id,o.name,o.version,o.at].join(' · ') : id;};
   const draft = ['# ' + pack.question, head, ...accepted.map(c =>
-    c.text + ' 〔' + c.source + '〕\n\n适用条件　' + c.condition + '\n\n> ' + c.quote.replaceAll('\n','\n> '))];
+    c.text + ' 〔' + label(c.source) + '〕\n\n适用条件　' + c.condition + '\n\n> ' + c.quote.replaceAll('\n','\n> '))];
   if (!accepted.length) draft.push('本轮尚无人工采用的稿句。');
   if (gaps.length) draft.push('## 待核问题', ...gaps.map(g => '- ' + g));
   return {'manuscript.md': draft.join('\n\n') + '\n',
-    'evidence.json': JSON.stringify({id, name: pack.name, version: pack.version, claims, gaps}, null, 2),
+    'evidence.json': JSON.stringify({id, name: pack.name, version: pack.version, claims, gaps, sources:pack.passages.map(({id,origin}) => ({id,origin}))}, null, 2),
     'context.json': JSON.stringify(pack, null, 2),
     'run.json': JSON.stringify({id, model, log}, null, 2)};
 }

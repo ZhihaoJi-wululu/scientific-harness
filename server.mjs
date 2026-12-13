@@ -6,6 +6,8 @@ import {parseEnv} from 'node:util';
 import {context, messages, parseReply, InputError} from './web/harness.mjs';
 
 const routes = new Map([
+  ...['wiki','intake','workspace','graph'].map(name => ['/'+name+'.mjs',[name+'.mjs','text/javascript']]),
+  ['/wiki.css',['wiki.css','text/css']],
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
@@ -69,6 +71,24 @@ export function createHarness(env = process.env) {
     if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host))
       return fail(403, '请从本机工作台访问。');
     try {
+      if (req.method === 'GET' && req.url==='/favicon.ico') {
+        res.writeHead(204);
+        return res.end();
+      }
+      if (req.method === 'GET' && req.url.startsWith('/lib/')) {
+        const modules = new Map([
+          ['/lib/pdf.mjs','pdfjs-dist/build/pdf.min.mjs'],
+          ['/lib/pdf.worker.mjs','pdfjs-dist/build/pdf.worker.min.mjs'],
+          ['/lib/fflate.mjs','fflate/esm/browser.js']
+        ]);
+        const cmap = /^\/lib\/cmaps\/([a-zA-Z0-9_-]+\.bcmap)$/.exec(req.url);
+        const file = cmap ? 'pdfjs-dist/cmaps/'+cmap[1] : modules.get(req.url);
+        if (!file) return fail(404,'找不到资源。');
+        try {
+          const data = await readFile(new URL('./node_modules/'+file,import.meta.url));
+          return send(200,data,cmap?'application/octet-stream':'text/javascript');
+        } catch { return fail(404,'依赖未安装，请先运行 npm ci --omit=optional。'); }
+      }
       if (req.method === 'GET' && routes.has(req.url)) {
         const [file, type] = routes.get(req.url);
         return send(200, await readFile(new URL('./web/' + file, import.meta.url)), type);
