@@ -1,0 +1,14 @@
+{
+  "name": "scientific-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "科研 Harness · 证据工作台",
+  "engines": {
+    "node": ">=20.17"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>科研 Harness · 证据工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M6 3v34M34 3v34M6 20h28" stroke="currentColor" stroke-width="6"/><path d="M13 20h14" stroke="#b32624" stroke-width="6"/></svg>科研 Harness</div>
+    <nav aria-label="页面"><button id="work" aria-current="page">工作台</button><button id="history">运行记录 <span id="count">0</span></button></nav>
+    <button class="status" id="settings"><i></i><span id="model">检查配置</span><span aria-hidden="true"> ↗</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="heading"><div><p class="eyebrow">SCIENTIFIC HARNESS &nbsp; / &nbsp; <span id="kicker">01</span></p><h1 id="title">科研证据工作台</h1></div>
+    <div class="project-actions"><button id="guide" class="plain">使用指南 <b>?</b></button>
+      <button id="openProject">打开项目</button><button id="saveProject">保存项目 ↓</button>
+      <input id="projectFile" type="file" accept=".json" hidden aria-label="项目文件"></div>
+  </div>
+  <section id="workspace">
+    <ol class="steps" aria-label="科研任务的六个环节">
+      <li>知识</li><li>上下文</li><li>约束</li><li>执行</li><li>验证</li><li>回写</li>
+    </ol>
+    <div class="panes">
+      <section class="panel">
+        <div class="row panelhead"><h2>来源材料</h2><button id="edit">编辑或导入</button></div>
+        <div class="inner">
+          <div class="row"><select id="sample" aria-label="选择来源"></select><span id="version" class="tag"></span></div>
+          <div class="row small"><p id="total"></p><button class="plain" id="toggle">清空选择</button></div>
+          <div id="passages"></div>
+          <p class="note" id="ref"></p>
+          <section id="notebox" hidden><h3>已回写的判断</h3><p class="note">勾选后随原段送入下一轮。可在运行记录中撤回。</p><div id="notes"></div></section>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row panelhead"><h2>本轮任务</h2><button class="plain" id="preview">预览上下文包 ↗</button></div>
+        <div class="inner">
+          <label for="question">研究问题</label>
+          <textarea id="question" rows="3" maxlength="1000"></textarea>
+          <div class="row limits"><h3>执行约束</h3><span class="mono">03 RULES</span></div>
+          <dl>
+            <div><dt>知识</dt><dd id="scope"></dd></div>
+            <div><dt>操作</dt><dd>仅摘录与转述，禁用外部工具</dd></div>
+            <div><dt>验证</dt><dd>段号与引句逐字匹配，人工核实含义</dd></div>
+          </dl>
+          <button id="run" class="primary" disabled>运行 Harness <span>→</span></button>
+          <button id="stop" hidden>停止本次请求</button>
+          <p class="note" id="hint"></p><button id="connect" class="plain red" hidden>查看接口配置 ↗</button>
+          <p id="error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+    <section class="panel results" id="results" hidden aria-live="polite"></section>
+  </section>
+  <section id="archive" hidden></section>
+  <footer>材料和记录仅保留在当前页面。关闭前可保存为本地项目，下次打开继续工作。</footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogtitle">
+  <div class="row panelhead"><h2 id="dialogtitle"></h2><button class="close" aria-label="关闭">×</button></div>
+  <div class="inner" id="dialogbody"></div>
+</dialog>
+</body>
+</html>
